@@ -1,20 +1,20 @@
 # =============================================================================
 # Flutter CI/CD Pipeline
-# Course   : COMP 6910 — Mobile Applications Development
+# Course   : COMP 6970 — Mobile Applications Development
 # Project  : Assignment 2 — Paw & Play Pet Supplies
 # Developer: Jahidul Arafat (JAJI)
 # =============================================================================
 #
-# Triggers on:
-#   - Every push to main, master, or develop
-#   - Every pull request to main or master
+# Triggers:
+#   - Every push to main, master, develop
+#   - Every pull request to main, master
 #   - Manual trigger (workflow_dispatch)
 #
 # Jobs:
-#   1. analyze    — flutter analyze (warnings only, not info)
-#   2. test       — flutter test (68 widget tests)
-#   3. build-ios  — flutter build ios (no codesign)
-#   4. report     — Summary badge + test report
+#   1. analyze  — flutter analyze (errors only)
+#   2. test     — flutter test (68 widget tests)
+#   3. build    — flutter build ios --no-codesign
+#   4. report   — CI summary
 # =============================================================================
 
 name: 🐾 Paw & Play — Flutter CI
@@ -31,7 +31,6 @@ on:
       - master
   workflow_dispatch:
 
-# Cancel in-progress runs on the same branch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -40,7 +39,7 @@ env:
   FLUTTER_VERSION: '3.44.0'
 
 # =============================================================================
-# JOB 1: Static Analysis & Linting
+# JOB 1: Static Analysis
 # =============================================================================
 jobs:
   analyze:
@@ -63,17 +62,18 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Run Flutter Analyze
-        # Runs analyze — only fails on errors, not warnings or info
-        # Warnings and info hints are fixed directly in source code
+        # Plain flutter analyze — only fails on actual errors
+        # Warnings and info hints are acceptable and fixed in source
         run: flutter analyze
 
-      - name: 📋 Check formatting
-        run: dart format --output=none --set-exit-if-changed lib/ test/
-        # If this fails, run locally: dart format lib/ test/
-        continue-on-error: true
+      - name: ✅ Analysis summary
+        if: success()
+        run: |
+          echo "## 🔍 Static Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "✅ No errors found" >> $GITHUB_STEP_SUMMARY
 
   # =============================================================================
-  # JOB 2: Widget Tests (68 tests / 14 groups)
+  # JOB 2: Widget Tests
   # =============================================================================
   test:
     name: 🧪 Widget Tests (68)
@@ -104,6 +104,7 @@ jobs:
 
       - name: 📊 Upload coverage to Codecov
         uses: codecov/codecov-action@v4
+        if: success()
         with:
           file: coverage/lcov.info
           flags: widget-tests
@@ -114,17 +115,17 @@ jobs:
       - name: ✅ Test summary
         if: always()
         run: |
-          echo "## 🧪 Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "## 🧪 Widget Test Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
           echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
           echo "| Total Tests | 68 |" >> $GITHUB_STEP_SUMMARY
           echo "| Test Groups | 14 |" >> $GITHUB_STEP_SUMMARY
           echo "| Flutter | ${{ env.FLUTTER_VERSION }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Run | ${{ github.run_id }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Run | [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |" >> $GITHUB_STEP_SUMMARY
 
   # =============================================================================
-  # JOB 3: Build iOS (no code signing)
+  # JOB 3: Build iOS
   # =============================================================================
   build-ios:
     name: 🍎 Build iOS
@@ -147,12 +148,9 @@ jobs:
         run: flutter pub get
 
       - name: 🍎 Build iOS (no codesign)
-        run: |
-          flutter build ios \
-            --release \
-            --no-codesign
+        run: flutter build ios --release --no-codesign
 
-      - name: 📦 Upload iOS build artifact
+      - name: 📦 Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-build-${{ github.sha }}
@@ -160,8 +158,14 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      - name: ✅ Build summary
+        if: success()
+        run: |
+          echo "## 🍎 iOS Build" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Build succeeded (no codesign)" >> $GITHUB_STEP_SUMMARY
+
   # =============================================================================
-  # JOB 4: Final Summary Report
+  # JOB 4: CI Summary Report
   # =============================================================================
   report:
     name: 📋 CI Summary
@@ -170,14 +174,16 @@ jobs:
     if: always()
 
     steps:
-      - name: 📋 Write CI Summary
+      - name: 📋 Write CI summary
         run: |
           echo "# 🐾 Paw & Play — CI Report" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Branch:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "**Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "**Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Run:** [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| **Branch** | \`${{ github.ref_name }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Commit** | \`${{ github.sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Triggered by** | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Run** | [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## Job Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

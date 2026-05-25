@@ -1,5 +1,5 @@
 # =============================================================================
-# Test Report — Posts results as a PR comment
+# Test Report — Posts CI result as a PR comment
 # =============================================================================
 
 name: 📊 Test Report
@@ -12,57 +12,50 @@ on:
 
 jobs:
   comment:
-    name: 💬 Post Test Report to PR
+    name: 💬 Post Result to PR
     runs-on: ubuntu-latest
-    if: >
-      github.event.workflow_run.conclusion != 'skipped'
+    if: github.event.workflow_run.conclusion != 'skipped'
 
     steps:
-      - name: 📥 Checkout
-        uses: actions/checkout@v4
-
-      - name: 💬 Post result comment
+      - name: 💬 Post PR comment
         uses: actions/github-script@v7
         with:
           script: |
-            const run = context.payload.workflow_run;
+            const run        = context.payload.workflow_run;
             const conclusion = run.conclusion;
-            const runUrl = run.html_url;
+            const runUrl     = run.html_url;
+            const shortSha   = run.head_sha.substring(0, 7);
+            const ok         = conclusion === 'success';
 
-            const emoji = conclusion === 'success' ? '✅' : '❌';
-            const status = conclusion === 'success' ? 'All checks passed' : 'Some checks failed';
+            const body = [
+              `## ${ok ? '✅' : '❌'} CI Pipeline — ${ok ? 'All checks passed' : 'Some checks failed'}`,
+              '',
+              '| Job | Result |',
+              '|-----|--------|',
+              `| 🔍 Static Analysis     | ${ok ? '✅ Passed' : '❌ Failed'} |`,
+              `| 🧪 Widget Tests (68)   | ${ok ? '✅ Passed' : '❌ Failed'} |`,
+              `| 🍎 iOS Build           | ${ok ? '✅ Built'  : '⚠️ Check logs'} |`,
+              '',
+              `**Branch:** \`${run.head_branch}\`  `,
+              `**Commit:** \`${shortSha}\`  `,
+              `**[View full run](${runUrl})**`,
+              '',
+              '---',
+              '*Paw & Play Pet Supplies — COMP 6970 Assignment 2 — Jahidul Arafat (JAJI)*',
+            ].join('\n');
 
-            const body = `
-            ## ${emoji} CI Pipeline — ${status}
-
-            | Job | Result |
-            |-----|--------|
-            | 🔍 Static Analysis | ${conclusion === 'success' ? '✅ Passed' : '❌ Failed'} |
-            | 🧪 Widget Tests (68/68) | ${conclusion === 'success' ? '✅ Passed' : '❌ Failed'} |
-            | 🍎 iOS Build | ${conclusion === 'success' ? '✅ Built' : '⚠️ Check logs'} |
-            | 🤖 Android APK | ${conclusion === 'success' ? '✅ Built' : '⚠️ Check logs'} |
-
-            **Branch:** \`${run.head_branch}\`
-            **Commit:** \`${run.head_sha.substring(0, 7)}\`
-            **[View full run](${runUrl})**
-
-            ---
-            *Paw & Play Pet Supplies — COMP 6910 Assignment 2*
-            `;
-
-            // Find associated PR
             const pulls = await github.rest.pulls.list({
               owner: context.repo.owner,
-              repo: context.repo.repo,
+              repo:  context.repo.repo,
               state: 'open',
-              head: `${context.repo.owner}:${run.head_branch}`
+              head:  `${context.repo.owner}:${run.head_branch}`,
             });
 
             for (const pr of pulls.data) {
               await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
+                owner:        context.repo.owner,
+                repo:         context.repo.repo,
                 issue_number: pr.number,
-                body: body
+                body,
               });
             }

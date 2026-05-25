@@ -1,5 +1,6 @@
 # =============================================================================
-# Pull Request Sanity Check — Fast (< 5 min)
+# PR Sanity Check — Fast gate (< 5 min)
+# Runs on every pull request to main / master
 # =============================================================================
 
 name: 🔎 PR Sanity Check
@@ -34,17 +35,18 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Analyze
-        # Only fails on errors — warnings/info fixed in source
         run: flutter analyze
 
       - name: 🧪 Run tests
         run: flutter test --reporter expanded test/widget_test.dart
 
-      - name: ✅ PR Check Summary
+      - name: ✅ PR summary
         if: always()
         run: |
           echo "## 🔎 PR Sanity Check" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**PR:** #${{ github.event.pull_request.number }}" >> $GITHUB_STEP_SUMMARY
-          echo "**From:** \`${{ github.head_ref }}\` → \`${{ github.base_ref }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "**Author:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| **PR** | #${{ github.event.pull_request.number }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| **From** | \`${{ github.head_ref }}\` → \`${{ github.base_ref }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| **Author** | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
