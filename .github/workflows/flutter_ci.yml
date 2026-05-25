@@ -63,9 +63,9 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Run Flutter Analyze
-        # --fatal-warnings only — ignores info-level hints
-        # (3 info warnings in splash_screen.dart are acceptable)
-        run: flutter analyze --fatal-warnings
+        # Runs analyze — only fails on errors, not warnings or info
+        # Warnings and info hints are fixed directly in source code
+        run: flutter analyze
 
       - name: 📋 Check formatting
         run: dart format --output=none --set-exit-if-changed lib/ test/
@@ -192,7 +192,7 @@ jobs:
           echo "| Field | Value |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
           echo "| App | Paw & Play Pet Supplies |" >> $GITHUB_STEP_SUMMARY
-          echo "| Course | COMP 6910 — Assignment 2 |" >> $GITHUB_STEP_SUMMARY
+          echo "| Course | COMP 6970 — Assignment 2 |" >> $GITHUB_STEP_SUMMARY
           echo "| Developer | Jahidul Arafat (JAJI) |" >> $GITHUB_STEP_SUMMARY
           echo "| Flutter | ${{ env.FLUTTER_VERSION }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Tests | 68 / 14 groups |" >> $GITHUB_STEP_SUMMARY

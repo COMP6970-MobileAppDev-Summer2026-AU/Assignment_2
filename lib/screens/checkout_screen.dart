@@ -12,7 +12,6 @@ import '../models/user_session.dart';
 import '../services/app_theme.dart';
 import '../services/cart_provider.dart';
 import '../services/pdf_service.dart';
-import '../widgets/shared_widgets.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -29,9 +28,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   DateTime? _orderDate;
 
   final _cardNumberCtrl =
-      TextEditingController(text: '4532 1234 5678 9010');
+  TextEditingController(text: '4532 1234 5678 9010');
   final _holderCtrl =
-      TextEditingController(text: 'Jahidul Arafat');
+  TextEditingController(text: 'Jahidul Arafat');
   final _expiryCtrl = TextEditingController(text: '12/28');
   final _cvvCtrl    = TextEditingController(text: '123');
   bool _showCvv = false;
@@ -94,15 +93,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           leading: _currentStep == 2
               ? const SizedBox.shrink()
               : BackButton(
-                  color: Colors.white,
-                  onPressed: () {
-                    if (_currentStep > 0) {
-                      setState(() => _currentStep--);
-                    } else {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
+            color: Colors.white,
+            onPressed: () {
+              if (_currentStep > 0) {
+                setState(() => _currentStep--);
+              } else {
+                Navigator.pop(context);
+              }
+            },
+          ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -115,8 +114,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 _currentStep == 0
                     ? 'Step 1 of 3 — Review'
                     : _currentStep == 1
-                        ? 'Step 2 of 3 — Payment'
-                        : 'Step 3 of 3 — Confirmed',
+                    ? 'Step 2 of 3 — Payment'
+                    : 'Step 3 of 3 — Confirmed',
                 style: const TextStyle(
                     fontSize: 11, color: Colors.white60),
               ),
@@ -156,8 +155,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: _currentStep == 0
                   ? _buildReviewStep(cart)
                   : _currentStep == 1
-                      ? _buildPaymentStep(cart)
-                      : _buildConfirmationStep(cart),
+                  ? _buildPaymentStep(cart)
+                  : _buildConfirmationStep(cart),
             ),
           ],
         ),
@@ -188,64 +187,64 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     color: AppTheme.brown)),
             const SizedBox(height: 10),
             ...cart.cartItems.map((item) => Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppTheme.cream,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: item.imagePath != null
+                          ? ClipRRect(
+                          borderRadius:
+                          BorderRadius.circular(10),
+                          child: Image.asset(item.imagePath!,
+                              fit: BoxFit.cover))
+                          : const Icon(Icons.pets,
+                          color: AppTheme.brownLight,
+                          size: 26),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          Text(item.name,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13)),
+                          Text(item.description,
+                              style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: AppTheme.cream,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: item.imagePath != null
-                              ? ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                  child: Image.asset(item.imagePath!,
-                                      fit: BoxFit.cover))
-                              : const Icon(Icons.pets,
-                                  color: AppTheme.brownLight,
-                                  size: 26),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              Text(item.name,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13)),
-                              Text(item.description,
-                                  style: const TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text('×${item.quantity}',
-                                style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12)),
-                            Text(
-                                '\$${item.subtotal.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.brownLight,
-                                    fontSize: 14)),
-                          ],
-                        ),
+                        Text('×${item.quantity}',
+                            style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12)),
+                        Text(
+                            '\$${item.subtotal.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppTheme.brownLight,
+                                fontSize: 14)),
                       ],
                     ),
-                  ),
-                )),
+                  ],
+                ),
+              ),
+            )),
 
             const SizedBox(height: 16),
 
@@ -268,7 +267,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const Divider(height: 20),
                     Row(
                       mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Total',
                             style: TextStyle(
@@ -305,7 +304,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   SizedBox(width: 4),
                   Text('Secured by Stripe',
                       style:
-                          TextStyle(color: Colors.grey, fontSize: 12)),
+                      TextStyle(color: Colors.grey, fontSize: 12)),
                 ],
               ),
             ),
@@ -403,7 +402,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             maxLength: 3,
                             suffix: GestureDetector(
                               onTap: () => setState(
-                                  () => _showCvv = !_showCvv),
+                                      () => _showCvv = !_showCvv),
                               child: Icon(
                                 _showCvv
                                     ? Icons.visibility_off
@@ -453,20 +452,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ('MC', const Color(0xFFEB001B)),
                       ('AMEX', const Color(0xFF007BC1)),
                     ].map((c) => Container(
-                          margin: const EdgeInsets.only(left: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: c.$2,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(c.$1,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5)),
-                        )),
+                      margin: const EdgeInsets.only(left: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: c.$2,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(c.$1,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5)),
+                    )),
                   ],
                 ),
               ),
@@ -478,11 +477,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _isProcessing
                 ? _ProcessingButton(total: cart.total)
                 : _PrimaryButton(
-                    label:
-                        'Pay \$${cart.total.toStringAsFixed(2)}',
-                    icon: Icons.lock,
-                    onPressed: () => _processPayment(cart),
-                  ),
+              label:
+              'Pay \$${cart.total.toStringAsFixed(2)}',
+              icon: Icons.lock,
+              onPressed: () => _processPayment(cart),
+            ),
 
             const SizedBox(height: 12),
             // Stripe branding
@@ -519,8 +518,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget _buildConfirmationStep(CartProvider cart) {
     final dateStr = _orderDate != null
         ? '${_orderDate!.day}/${_orderDate!.month}/${_orderDate!.year}  '
-            '${_orderDate!.hour.toString().padLeft(2, '0')}:'
-            '${_orderDate!.minute.toString().padLeft(2, '0')}'
+        '${_orderDate!.hour.toString().padLeft(2, '0')}:'
+        '${_orderDate!.minute.toString().padLeft(2, '0')}'
         : '';
 
     return SafeArea(
@@ -603,7 +602,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const SizedBox(height: 8),
                     const Text(
                       'We truly appreciate your purchase at Paw & Play! '
-                      'Your furry friends are lucky to have such a caring owner.',
+                          'Your furry friends are lucky to have such a caring owner.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 13, color: Colors.black87),
@@ -629,44 +628,44 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             color: AppTheme.brown)),
                     const SizedBox(height: 12),
                     ...cart.cartItems.map((item) => Padding(
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 5),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: AppTheme.cream,
-                                  borderRadius:
-                                      BorderRadius.circular(8),
-                                ),
-                                child: item.imagePath != null
-                                    ? ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(8),
-                                        child: Image.asset(
-                                            item.imagePath!,
-                                            fit: BoxFit.cover))
-                                    : const Icon(Icons.pets,
-                                        color: AppTheme.brownLight,
-                                        size: 18),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                    '${item.name} ×${item.quantity}',
-                                    style: const TextStyle(
-                                        fontSize: 12)),
-                              ),
-                              Text(
-                                  '\$${item.subtotal.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12)),
-                            ],
+                      padding:
+                      const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: AppTheme.cream,
+                              borderRadius:
+                              BorderRadius.circular(8),
+                            ),
+                            child: item.imagePath != null
+                                ? ClipRRect(
+                                borderRadius:
+                                BorderRadius.circular(8),
+                                child: Image.asset(
+                                    item.imagePath!,
+                                    fit: BoxFit.cover))
+                                : const Icon(Icons.pets,
+                                color: AppTheme.brownLight,
+                                size: 18),
                           ),
-                        )),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                                '${item.name} ×${item.quantity}',
+                                style: const TextStyle(
+                                    fontSize: 12)),
+                          ),
+                          Text(
+                              '\$${item.subtotal.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12)),
+                        ],
+                      ),
+                    )),
                     const Divider(),
                     _TotalRow('Subtotal',
                         '\$${cart.subtotal.toStringAsFixed(2)}'),
@@ -681,7 +680,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const Divider(),
                     Row(
                       mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Total Paid',
                             style: TextStyle(
@@ -765,7 +764,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                           5,
-                          (_) => const Icon(Icons.star_rounded,
+                              (_) => const Icon(Icons.star_rounded,
                               color: Colors.amber, size: 30)),
                     ),
                     const SizedBox(height: 6),
@@ -868,6 +867,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     onPressed: () async {
+                      // Capture context before async gap
+                      final navigator = Navigator.of(context);
                       await PdfService.generateAndShowInvoice(
                         context: context,
                         cart: cart,
@@ -876,9 +877,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         card: _paymentCard,
                       );
                       cart.clearCart();
-                      if (context.mounted) {
-                        Navigator.popUntil(context, (r) => r.isFirst);
-                      }
+                      navigator.popUntil((r) => r.isFirst);
                     },
                     icon: const Icon(Icons.picture_as_pdf, size: 18),
                     label: const Text('Get Invoice',
@@ -946,17 +945,17 @@ class _StepDot extends StatelessWidget {
             color: done
                 ? Colors.green
                 : active
-                    ? AppTheme.brown
-                    : Colors.grey.shade300,
+                ? AppTheme.brown
+                : Colors.grey.shade300,
           ),
           child: Center(
             child: done
                 ? const Icon(Icons.check, color: Colors.white, size: 16)
                 : Text('${index + 1}',
-                    style: TextStyle(
-                        color: active ? Colors.white : Colors.grey,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13)),
+                style: TextStyle(
+                    color: active ? Colors.white : Colors.grey,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13)),
           ),
         ),
         const SizedBox(height: 4),
@@ -965,7 +964,7 @@ class _StepDot extends StatelessWidget {
                 fontSize: 10,
                 color: active ? AppTheme.brown : Colors.grey,
                 fontWeight:
-                    active ? FontWeight.bold : FontWeight.normal)),
+                active ? FontWeight.bold : FontWeight.normal)),
       ],
     );
   }
@@ -1078,7 +1077,7 @@ class _StripeHeader extends StatelessWidget {
                         fontWeight: FontWeight.bold, fontSize: 14)),
                 Text('Secure payment via Stripe',
                     style:
-                        TextStyle(color: Colors.grey, fontSize: 12)),
+                    TextStyle(color: Colors.grey, fontSize: 12)),
               ],
             ),
             const Spacer(),
@@ -1268,8 +1267,8 @@ class _StripeField extends StatelessWidget {
         prefixIcon: Icon(icon, color: AppTheme.brownLight, size: 20),
         suffixIcon: suffix != null
             ? Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: suffix)
+            padding: const EdgeInsets.only(right: 12),
+            child: suffix)
             : null,
         counterText: '',
         filled: true,
@@ -1285,7 +1284,7 @@ class _StripeField extends StatelessWidget {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide:
-              const BorderSide(color: AppTheme.brownLight, width: 2),
+          const BorderSide(color: AppTheme.brownLight, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
             horizontal: 14, vertical: 14),
