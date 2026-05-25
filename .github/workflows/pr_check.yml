@@ -1,6 +1,5 @@
 # =============================================================================
 # Pull Request Sanity Check — Fast (< 5 min)
-# Runs ONLY on pull requests — lighter than full CI
 # =============================================================================
 
 name: 🔎 PR Sanity Check
@@ -35,6 +34,7 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Analyze
+        # --fatal-warnings only, not --fatal-infos
         run: flutter analyze --fatal-warnings
 
       - name: 🧪 Run tests

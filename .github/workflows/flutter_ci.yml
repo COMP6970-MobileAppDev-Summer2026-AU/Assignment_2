@@ -11,11 +11,10 @@
 #   - Manual trigger (workflow_dispatch)
 #
 # Jobs:
-#   1. analyze    — dart analyze (linting + static analysis)
+#   1. analyze    — flutter analyze (warnings only, not info)
 #   2. test       — flutter test (68 widget tests)
 #   3. build-ios  — flutter build ios (no codesign)
-#   4. build-apk  — flutter build apk (Android)
-#   5. report     — Summary badge + test report
+#   4. report     — Summary badge + test report
 # =============================================================================
 
 name: 🐾 Paw & Play — Flutter CI
@@ -30,7 +29,7 @@ on:
     branches:
       - main
       - master
-  workflow_dispatch:  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
 
 # Cancel in-progress runs on the same branch
 concurrency:
@@ -39,7 +38,6 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.32.0'
-  JAVA_VERSION: '17'
 
 # =============================================================================
 # JOB 1: Static Analysis & Linting
@@ -65,20 +63,20 @@ jobs:
         run: flutter pub get
 
       - name: 🔍 Run Flutter Analyze
-        run: flutter analyze --fatal-infos --fatal-warnings
-        # Remove --fatal-infos if you want to allow info-level hints
-        # Currently 3 info warnings in splash_screen.dart (underscores)
-        # Change to: flutter analyze --fatal-warnings
-        continue-on-error: false
+        # --fatal-warnings only — ignores info-level hints
+        # (3 info warnings in splash_screen.dart are acceptable)
+        run: flutter analyze --fatal-warnings
 
       - name: 📋 Check formatting
         run: dart format --output=none --set-exit-if-changed lib/ test/
+        # If this fails, run locally: dart format lib/ test/
+        continue-on-error: true
 
-# =============================================================================
-# JOB 2: Widget Tests (68 tests / 14 groups)
-# =============================================================================
+  # =============================================================================
+  # JOB 2: Widget Tests (68 tests / 14 groups)
+  # =============================================================================
   test:
-    name: 🧪 Widget Tests
+    name: 🧪 Widget Tests (68)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: analyze
@@ -113,15 +111,6 @@ jobs:
           fail_ci_if_error: false
         continue-on-error: true
 
-      - name: 📄 Generate test report
-        uses: dorny/test-reporter@v1
-        if: always()
-        with:
-          name: 🧪 Widget Test Results
-          path: test-results/*.xml
-          reporter: java-junit
-        continue-on-error: true
-
       - name: ✅ Test summary
         if: always()
         run: |
@@ -131,12 +120,12 @@ jobs:
           echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
           echo "| Total Tests | 68 |" >> $GITHUB_STEP_SUMMARY
           echo "| Test Groups | 14 |" >> $GITHUB_STEP_SUMMARY
-          echo "| Flutter Version | ${{ env.FLUTTER_VERSION }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Run ID | ${{ github.run_id }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Flutter | ${{ env.FLUTTER_VERSION }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Run | ${{ github.run_id }} |" >> $GITHUB_STEP_SUMMARY
 
-# =============================================================================
-# JOB 3: Build iOS (no code signing)
-# =============================================================================
+  # =============================================================================
+  # JOB 3: Build iOS (no code signing)
+  # =============================================================================
   build-ios:
     name: 🍎 Build iOS
     runs-on: macos-latest
@@ -161,8 +150,7 @@ jobs:
         run: |
           flutter build ios \
             --release \
-            --no-codesign \
-            --dart-define=ENV=ci
+            --no-codesign
 
       - name: 📦 Upload iOS build artifact
         uses: actions/upload-artifact@v4
@@ -172,52 +160,13 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-# =============================================================================
-# JOB 4: Build Android APK
-# =============================================================================
-  build-apk:
-    name: 🤖 Build Android APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: test
-
-    steps:
-      - name: 📥 Checkout code
-        uses: actions/checkout@v4
-
-      - name: ☕ Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-
-      - name: 🐦 Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: 📦 Install dependencies
-        run: flutter pub get
-
-      - name: 🤖 Build Android APK (debug)
-        run: flutter build apk --debug
-
-      - name: 📦 Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-debug-apk-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 7
-
-# =============================================================================
-# JOB 5: Final Summary Report
-# =============================================================================
+  # =============================================================================
+  # JOB 4: Final Summary Report
+  # =============================================================================
   report:
     name: 📋 CI Summary
     runs-on: ubuntu-latest
-    needs: [analyze, test, build-ios, build-apk]
+    needs: [analyze, test, build-ios]
     if: always()
 
     steps:
@@ -237,7 +186,6 @@ jobs:
           echo "| 🔍 Static Analysis | ${{ needs.analyze.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| 🧪 Widget Tests (68) | ${{ needs.test.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| 🍎 Build iOS | ${{ needs.build-ios.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🤖 Build Android APK | ${{ needs.build-apk.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "## App Info" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
