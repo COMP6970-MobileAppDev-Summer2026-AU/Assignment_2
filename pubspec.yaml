@@ -1,6 +1,6 @@
 # =============================================================================
 # Project  : Assignment 2 — UI Fundamentals
-# Course   : COMP 6970 — Mobile Applications Development
+# Course   : COMP 6910 — Mobile Applications Development
 # Module   : M2 — UI Fundamentals
 # Track    : Flutter / Dart
 # =============================================================================
@@ -20,7 +20,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.12.0
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
