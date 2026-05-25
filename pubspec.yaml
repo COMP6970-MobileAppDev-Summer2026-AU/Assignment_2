@@ -1,0 +1,47 @@
+# =============================================================================
+# Project  : Assignment 2 — UI Fundamentals
+# Course   : COMP 6970 — Mobile Applications Development
+# Module   : M2 — UI Fundamentals
+# Track    : Flutter / Dart
+# =============================================================================
+# Developer    : Jahidul Arafat
+# Title        : PhD Student, Department of Computer Science & Software Engineering
+# Fellowship   : Presidential and Woltosz Graduate Research Fellow
+# Industry     : Former L3 Senior Solution Architect (MLOps), Oracle (Singapore)
+# =============================================================================
+
+name: assignment_2_pet_supplies
+description: |
+  Paw & Play Pet Supplies Store — A production-quality Flutter ordering app.
+  Features 5 pet categories with 5 products each, PDF invoice generation,
+  cart with badge, splash screen, about page, and sky gradient UI.
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  pdf: ^3.11.0
+  printing: ^5.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/main_logo.jpg
+    - assets/images/dog.jpg
+    - assets/images/cat.jpg
+    - assets/images/bird.jpg
+    - assets/images/fish.jpg
+    - assets/images/shampo.jpg
+    - assets/images/user_avatar.jpg

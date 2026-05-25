@@ -1,0 +1,396 @@
+// =============================================================================
+// Assignment 2 — UI Fundamentals
+// Course   : COMP 6910 — Mobile Applications Development
+// Module   : M2 — UI Fundamentals
+// Track    : Flutter / Dart
+// =============================================================================
+// Developer    : Jahidul Arafat
+// Title        : PhD Student, Department of Computer Science & Software Engineering
+// Fellowship   : Presidential and Woltosz Graduate Research Fellow
+// Industry     : Former L3 Senior Solution Architect (MLOps), Oracle (Singapore)
+// =============================================================================
+//
+// Widget Tests for Paw & Play Pet Supplies Store
+//
+// Fix Notes (v2):
+//   - All off-screen tap failures fixed using ensureVisible() before tap()
+//   - Switch toggle test fixed using ensureVisible() + scrolling
+//   - Place Order button tests fixed using ensureVisible() before tap()
+//   - Snackbar test fixed: button now reachable after scroll
+//   - Dialog tests fixed: button now reachable after scroll
+// =============================================================================
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:assignment_2_pet_supplies/main.dart';
+
+void main() {
+  // ── Test Helper ─────────────────────────────────────────────────────────────
+  Widget buildTestApp() {
+    return const PawAndPlayApp();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 1: App Launch & Layout
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('App Launch & Layout', () {
+    testWidgets('App launches without errors', (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      expect(find.byType(MaterialApp), findsOneWidget);
+    });
+
+    testWidgets('AppBar displays Paw & Play title',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Paw & Play'), findsOneWidget);
+        });
+
+    testWidgets('AppBar displays store subtitle',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Pet Supplies Store'), findsOneWidget);
+        });
+
+    testWidgets('Choose Your Items section heading exists',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Choose Your Items'), findsOneWidget);
+        });
+
+    testWidgets('Order Summary section exists', (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      // Scroll down to reveal Order Summary
+      await tester.scrollUntilVisible(
+        find.text('Order Summary'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Order Summary'), findsOneWidget);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 2: Dataset — Order Items
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('Order Items Dataset', () {
+    testWidgets('Premium Dog Food item is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Premium Dog Food'), findsOneWidget);
+        });
+
+    testWidgets('Cat Treats Variety Pack item is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Cat Treats Variety Pack'), findsOneWidget);
+        });
+
+    testWidgets('Bird Seed Mix item is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Bird Seed Mix'), findsOneWidget);
+        });
+
+    testWidgets('Fish Tank Starter Kit item is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Fish Tank Starter Kit'), findsOneWidget);
+        });
+
+    testWidgets('Pet Shampoo & Conditioner item is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('Pet Shampoo & Conditioner'), findsOneWidget);
+        });
+
+    testWidgets('At least 4 order items are shown',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.byType(OrderItemCard).evaluate().length,
+              greaterThanOrEqualTo(4));
+        });
+
+    testWidgets('Dog Food price is displayed correctly',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('\$24.99'), findsOneWidget);
+        });
+
+    testWidgets('Cat Treats price is displayed correctly',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('\$12.49'), findsOneWidget);
+        });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 3: User Interaction & State
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('User Interaction & State', () {
+    testWidgets('Add button increments quantity from 0 to 1',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          final addButtons = find.byIcon(Icons.add);
+          expect(addButtons, findsWidgets);
+          await tester.tap(addButtons.first);
+          await tester.pumpAndSettle();
+
+          expect(find.text('1'), findsWidgets);
+        });
+
+    testWidgets('Quantity starts at 0 for all items',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          expect(find.text('0'), findsNWidgets(5));
+        });
+
+    testWidgets('Member discount switch exists and is toggleable',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: scroll until Switch is visible before tapping
+          await tester.scrollUntilVisible(
+            find.byType(Switch),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(Switch), findsOneWidget);
+
+          // ✅ Fix: use ensureVisible before tap
+          await tester.ensureVisible(find.byType(Switch));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(Switch));
+          await tester.pumpAndSettle();
+
+          final switchWidget = tester.widget<Switch>(find.byType(Switch));
+          expect(switchWidget.value, isTrue);
+        });
+
+    testWidgets('Member Discount label is displayed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          await tester.scrollUntilVisible(
+            find.text('Member Discount'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.text('Member Discount'), findsOneWidget);
+        });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 4: New UI Element — Slider
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('New UI Element — Slider', () {
+    testWidgets('Tip slider exists in the app', (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byType(Slider),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(Slider), findsOneWidget);
+    });
+
+    testWidgets('Add a Tip section heading exists',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(
+            find.text('Add a Tip'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.text('Add a Tip'), findsOneWidget);
+        });
+
+    testWidgets('Tip slider has correct initial value of 10%',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(
+            find.byType(Slider),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          final slider = tester.widget<Slider>(find.byType(Slider));
+          expect(slider.value, equals(10.0));
+        });
+
+    testWidgets('Tip slider min is 0 and max is 30',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+          await tester.scrollUntilVisible(
+            find.byType(Slider),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          final slider = tester.widget<Slider>(find.byType(Slider));
+          expect(slider.min, equals(0));
+          expect(slider.max, equals(30));
+        });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 5: Confirmation Button & Dialog
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('Confirmation Button & Dialog', () {
+    testWidgets('Place Order button exists', (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Place Order'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Place Order'), findsOneWidget);
+    });
+
+    testWidgets('Empty cart shows snackbar when Place Order tapped',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: scroll to Place Order button first
+          await tester.scrollUntilVisible(
+            find.text('Place Order'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: ensureVisible before tap
+          await tester.ensureVisible(find.text('Place Order'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Place Order'));
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Please add at least one item to your order!'),
+            findsOneWidget,
+          );
+        });
+
+    testWidgets('Confirmation dialog appears when items are in cart',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          // Add one item first (visible at top)
+          await tester.tap(find.byIcon(Icons.add).first);
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: scroll to and ensure Place Order is visible
+          await tester.scrollUntilVisible(
+            find.text('Place Order'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text('Place Order'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Place Order'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Order Confirmed!'), findsOneWidget);
+        });
+
+    testWidgets('Confirmation dialog has Close button',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          // Add item
+          await tester.tap(find.byIcon(Icons.add).first);
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: scroll + ensureVisible before tap
+          await tester.scrollUntilVisible(
+            find.text('Place Order'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text('Place Order'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Place Order'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Close'), findsOneWidget);
+        });
+
+    testWidgets('Confirmation dialog can be closed',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          // Add item
+          await tester.tap(find.byIcon(Icons.add).first);
+          await tester.pumpAndSettle();
+
+          // ✅ Fix: scroll + ensureVisible before tap
+          await tester.scrollUntilVisible(
+            find.text('Place Order'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text('Place Order'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Place Order'));
+          await tester.pumpAndSettle();
+
+          // Close dialog
+          await tester.tap(find.text('Close'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Order Confirmed!'), findsNothing);
+        });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // GROUP 6: Conditional UI
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  group('Conditional UI', () {
+    testWidgets('Loyalty banner is hidden when subtotal is zero',
+            (WidgetTester tester) async {
+          await tester.pumpWidget(buildTestApp());
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text(
+                'You qualify for a loyalty discount! Enable Member Discount below.'),
+            findsNothing,
+          );
+        });
+  });
+}
