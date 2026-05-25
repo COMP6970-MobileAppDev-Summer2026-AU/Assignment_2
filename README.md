@@ -1,6 +1,143 @@
 # 🐾 Paw & Play Pet Supplies Store
 ### Assignment 2 — UI Fundamentals
-### COMP 6970 — Mobile Applications Development
+### COMP 6910 — Mobile Applications Development
+
+---
+
+## 🎬 App Demo Video
+
+[![Paw & Play — App Demo](https://img.youtube.com/vi/cHHtiJiKY9M/maxresdefault.jpg)](https://youtu.be/cHHtiJiKY9M)
+
+> **▶️ [Watch Full Demo on YouTube](https://youtu.be/cHHtiJiKY9M)**
+>
+> Complete walkthrough: Splash → Categories → Product Detail → Cart → Stripe Checkout → PDF Invoice
+
+---
+
+## 🔁 CI/CD Pipeline — GitHub Actions
+
+[![🐾 Flutter CI](https://github.com/COMP6970-MobileAppDev-Summer2026-AU/Assignment_2/actions/workflows/flutter_ci.yml/badge.svg)](https://github.com/COMP6970-MobileAppDev-Summer2026-AU/Assignment_2/actions/workflows/flutter_ci.yml)
+[![🔎 PR Sanity Check](https://github.com/COMP6970-MobileAppDev-Summer2026-AU/Assignment_2/actions/workflows/pr_check.yml/badge.svg)](https://github.com/COMP6970-MobileAppDev-Summer2026-AU/Assignment_2/actions/workflows/pr_check.yml)
+![Flutter](https://img.shields.io/badge/Flutter-3.32.0-02569B?logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-3.0+-0175C2?logo=dart)
+![Tests](https://img.shields.io/badge/Tests-68%20passing-brightgreen?logo=checkmarx)
+![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-lightgrey?logo=apple)
+
+### Overview
+
+Every `git push` automatically triggers a **4-job pipeline** on GitHub Actions:
+
+```
+git push origin main
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  GitHub Actions Pipeline                     │
+│                                                             │
+│  Job 1           Job 2           Job 3        Job 4        │
+│  ─────────       ─────────       ──────────   ──────────   │
+│  🔍 Analyze  →  🧪 Test     →  🍎 iOS     │  🤖 Android  │
+│  (lint +         (68 tests +     (no-codesign) (debug APK) │
+│   format)         coverage)                                 │
+│                       │                                     │
+│                       ▼                                     │
+│                  Job 5: 📋 Summary Report (always)          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Workflow Files
+
+| File | Trigger | Purpose |
+|---|---|---|
+| `.github/workflows/flutter_ci.yml` | Push to `main`/`master`/`develop` | Full pipeline: analyze → test → build iOS + Android |
+| `.github/workflows/pr_check.yml` | Pull Request to `main`/`master` | Fast gate check (< 5 min): analyze + test |
+| `.github/workflows/test_report.yml` | After CI completes | Auto-posts test results as PR comment |
+
+### Job Details
+
+#### Job 1 — 🔍 Static Analysis
+```bash
+flutter analyze --fatal-warnings    # linting + type checking
+dart format --set-exit-if-changed   # formatting check
+```
+
+#### Job 2 — 🧪 Widget Tests
+```bash
+flutter test \
+  --reporter expanded \
+  --coverage \
+  test/widget_test.dart
+# → 68 tests / 14 groups / must all pass
+```
+Coverage report uploaded to **Codecov** automatically.
+
+#### Job 3 — 🍎 iOS Build
+```bash
+flutter build ios --release --no-codesign
+# → Runner.app artifact saved for 7 days
+```
+
+#### Job 4 — 🤖 Android Build
+```bash
+flutter build apk --debug
+# → app-debug.apk artifact saved for 7 days
+```
+
+#### Job 5 — 📋 Summary Report
+Always runs — posts a summary table to the GitHub Actions run:
+
+```
+| Job                     | Status   |
+|-------------------------|----------|
+| 🔍 Static Analysis      | success  |
+| 🧪 Widget Tests (68)    | success  |
+| 🍎 Build iOS            | success  |
+| 🤖 Build Android APK    | success  |
+```
+
+### PR Auto-Comment
+
+When a pull request is opened, GitHub Actions automatically posts a comment:
+
+```
+✅ CI Pipeline — All checks passed
+
+| Job                     | Result      |
+|-------------------------|-------------|
+| 🔍 Static Analysis      | ✅ Passed   |
+| 🧪 Widget Tests (68/68) | ✅ Passed   |
+| 🍎 iOS Build            | ✅ Built    |
+| 🤖 Android APK          | ✅ Built    |
+
+Branch: `feature/xyz` → `main`
+Commit: `a1b2c3d`
+[View full run →](https://github.com/...)
+```
+
+### Where to See Results
+
+| Location | What You See |
+|---|---|
+| `github.com/…/actions` | All workflow runs with full logs |
+| Commit → ✅ / ❌ icon | Instant pass/fail on every commit |
+| PR → "Checks" tab | Per-job status before merge |
+| PR → Comments | Auto-posted test report |
+| README badges (top) | Live pipeline status |
+
+### Pipeline Setup
+
+```bash
+# Workflows are already in .github/workflows/
+# They activate automatically on the next push.
+
+# Trigger manually from GitHub UI:
+# → Actions tab → "🐾 Paw & Play — Flutter CI" → "Run workflow"
+
+# Or push any change to trigger automatically:
+git add .
+git commit -m "ci: trigger pipeline"
+git push
+```
 
 ---
 
@@ -248,12 +385,12 @@ Splash Screen
 ```dart
 // [NEW UI ELEMENT] — Slider widget, not covered in Module 2
 Slider(
-  value: cart.tipPercent,
-  min: 0,
-  max: 30,
-  divisions: 6,
-  label: '${cart.tipPercent.toInt()}%',
-  onChanged: cart.setTipPercent,
+value: cart.tipPercent,
+min: 0,
+max: 30,
+divisions: 6,
+label: '${cart.tipPercent.toInt()}%',
+onChanged: cart.setTipPercent,
 )
 ```
 Additional new widgets used:
@@ -830,4 +967,4 @@ test/widget_test.dart
 
 ---
 
-*Built with Flutter & ❤️ for pets 🐾 — COMP 6970 Assignment 2 — Summer 2026*
+*Built with Flutter & ❤️ for pets 🐾 — COMP 6910 Assignment 2 — Summer 2026*

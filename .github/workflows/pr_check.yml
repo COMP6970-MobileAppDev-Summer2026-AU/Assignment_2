@@ -1,0 +1,50 @@
+# =============================================================================
+# Pull Request Sanity Check — Fast (< 5 min)
+# Runs ONLY on pull requests — lighter than full CI
+# =============================================================================
+
+name: 🔎 PR Sanity Check
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+env:
+  FLUTTER_VERSION: '3.32.0'
+
+jobs:
+  sanity:
+    name: 🔎 Quick Sanity Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 📦 Get dependencies
+        run: flutter pub get
+
+      - name: 🔍 Analyze
+        run: flutter analyze --fatal-warnings
+
+      - name: 🧪 Run tests
+        run: flutter test --reporter expanded test/widget_test.dart
+
+      - name: ✅ PR Check Summary
+        if: always()
+        run: |
+          echo "## 🔎 PR Sanity Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**PR:** #${{ github.event.pull_request.number }}" >> $GITHUB_STEP_SUMMARY
+          echo "**From:** \`${{ github.head_ref }}\` → \`${{ github.base_ref }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Author:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
